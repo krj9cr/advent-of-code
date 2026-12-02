@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Runs Claude on the day's puzzle at 00:02 local time every day in December.
+<!-- Runs Claude on the day's puzzle at 00:02 local time on December 1-12 (each day listed: with Month but no Day, launchd fires only on the 1st).
      Install:   cp scripts/com.aoc.solve.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.aoc.solve.plist
      Uninstall: launchctl unload ~/Library/LaunchAgents/com.aoc.solve.plist && rm ~/Library/LaunchAgents/com.aoc.solve.plist -->
 <plist version="1.0">
@@ -9,7 +9,20 @@
   <key>ProgramArguments</key>
   <array><string>/Users/karencraig/src/advent-of-code/scripts/aoc-solve.sh</string></array>
   <key>StartCalendarInterval</key>
-  <dict><key>Month</key><integer>12</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+  <array>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>1</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>2</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>3</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>4</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>5</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>6</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>7</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>8</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>9</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>10</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>11</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+    <dict><key>Month</key><integer>12</integer><key>Day</key><integer>12</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>2</integer></dict>
+  </array>
   <key>StandardOutPath</key><string>/tmp/aoc-solve.log</string>
   <key>StandardErrorPath</key><string>/tmp/aoc-solve.log</string>
 </dict>
