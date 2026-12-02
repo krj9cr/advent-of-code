@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Fetches the day's input at 00:01 local time every day in December.
+     Install:   cp scripts/com.aoc.fetch.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.aoc.fetch.plist
+     Uninstall: launchctl unload ~/Library/LaunchAgents/com.aoc.fetch.plist && rm ~/Library/LaunchAgents/com.aoc.fetch.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.aoc.fetch</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/karencraig/src/advent-of-code/scripts/aoc-fetch.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Month</key><integer>12</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>1</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/aoc-fetch.log</string>
+  <key>StandardErrorPath</key><string>/tmp/aoc-fetch.log</string>
+</dict>
+</plist>
