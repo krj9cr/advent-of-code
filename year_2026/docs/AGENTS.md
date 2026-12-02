@@ -54,6 +54,39 @@ wake if the Mac was asleep. Log: `/tmp/aoc-fetch.log`.
 - Check: `launchctl list | grep com.aoc.fetch`
 - Uninstall: `launchctl unload ~/Library/LaunchAgents/com.aoc.fetch.plist && rm ~/Library/LaunchAgents/com.aoc.fetch.plist`
 
+### Nightly auto-solve
+
+`scripts/aoc-solve.sh [year day]` has Claude Code attempt a day unattended. The
+launchd job `scripts/com.aoc.solve.plist` runs it at 00:02 each day in December.
+Log: `/tmp/aoc-solve.log`.
+
+1. Fetches the input and the puzzle text (`input/dayDD.puzzle.md`, gitignored).
+2. Creates a git worktree at `~/.cache/aoc-worktrees/YYYY-dayDD` on branch
+   `aoc/YYYY-dayDD` (from `origin/main`). The main checkout is never touched.
+3. Runs `claude -p` there to write `src/DayDD.<ext>`, update the Progress table,
+   and write `input/dayDD.notes.md` (answers, example check, approach, doubts).
+   Claude can't use git or the network, and never submits answers.
+4. The script commits with the notes as the commit message, pushes the branch, and
+   sends a macOS notification. Open a PR at
+   `https://github.com/krj9cr/advent-of-code/compare/main...aoc/YYYY-dayDD?expand=1`
+   (the URL is also in the log; `gh` isn't installed).
+
+Part 2 only appears after part 1 is submitted on the site, so after submitting
+part 1, rerun `scripts/aoc-solve.sh` to add a part 2 commit to the same branch.
+`AOC_NO_PUSH=1` commits without pushing, for testing.
+After merging, clean up with `git worktree remove ~/.cache/aoc-worktrees/YYYY-dayDD`.
+
+### Checking last night's runs
+
+Jobs run at 00:01/00:02 if the Mac is awake; if it was asleep they run on wake,
+and if it was off they're skipped. To see what happened:
+
+- `/tmp/aoc-fetch.log`, `/tmp/aoc-solve.log`: each run starts with `=== <date>`.
+- `launchctl list | grep com.aoc`: second column is the last exit status (0 = ok).
+- `git ls-remote --heads origin 'aoc/*'`: branches pushed by the solve job.
+- `year_2026/input/dayDD.notes.md`: Claude's answers and notes for the day.
+- If a run was missed, run `scripts/aoc-solve.sh` by hand.
+
 ## Puzzle text
 
 The puzzle page can be fetched with the same cookie and User-Agent

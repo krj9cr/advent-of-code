@@ -11,6 +11,8 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+# Timestamp runs that aren't interactive (i.e. launchd), so the log shows when it ran.
+[[ -t 1 ]] || echo "=== $(date) aoc-fetch $*"
 MAX_DAY="${AOC_MAX_DAY:-12}"
 
 # Puzzles unlock at midnight US Eastern, so reckon "today" in that timezone.
