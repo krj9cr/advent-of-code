@@ -99,3 +99,4 @@ Be polite: don't fetch inputs before unlock, and cache rather than re-download.
 | Day | Language | Part 1 | Part 2 | Notes |
 |---|---|---|---|---|
 | 1 | bash | 99912526 | 544753692 | Product of the 3 most / least common IDs (`sort \| uniq -c`). No ties at the cutoffs. |
+| 2 | python | 3415 | | Distance to next waypoint of color c = `(c - pos - 1) % 6 + 1`; sum over program. Part 2 pending part 1 submission. |
