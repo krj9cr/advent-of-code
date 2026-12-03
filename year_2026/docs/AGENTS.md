@@ -100,4 +100,4 @@ Be polite: don't fetch inputs before unlock, and cache rather than re-download.
 |---|---|---|---|---|
 | 1 | bash | 99912526 | 544753692 | Product of the 3 most / least common IDs (`sort \| uniq -c`). No ties at the cutoffs. |
 | 2 | python | 3415 | 5467 | P1: distance to next waypoint of color c = `(c - pos - 1) % 6 + 1`. P2: greedy, always take the remaining color that moves farthest (same color first, then pos-1, …). |
-| 3 | python | 270 | | Count axis-aligned squares with `#` corners. Rows as bitmasks: for each row pair at distance d, `popcount(common & (common >> d))` where `common = row_i & row_j`. |
+| 3 | python | 270 | 821 | Count axis-aligned squares with `#` corners. Rows as bitmasks: for each row pair at distance d, `popcount(common & (common >> d))` where `common = row_i & row_j`. P2: any rotation — for each side vector (a≥1, b≥0) and row y, AND the four shifted row bitmasks for corners p, p+(a,b), p+(a−b,a+b), p+(−b,a). |

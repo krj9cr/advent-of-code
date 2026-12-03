@@ -42,23 +42,61 @@ def test():
         assert got == want, (grid, got, want)
     print("examples ok")
 
+def countRotatedSquares(lines):
+    # Corners p, p+(a,b), p+(a-b,a+b), p+(-b,a) with (x=col, y=row).
+    # Every square has exactly one side vector with a >= 1, b >= 0 when walked
+    # counterclockwise-in-these-coords, so each square is counted once.
+    rows = [sum(1 << c for c, ch in enumerate(line) if ch == '#') for line in lines]
+    h = len(rows)
+    total = 0
+    for a in range(1, h):
+        for b in range(0, h - a):
+            span = a + b  # rows y .. y+a+b must exist
+            for y in range(h - span):
+                m = rows[y]                      # bit x
+                m &= rows[y + b] >> a            # bit x+a
+                if not m:
+                    continue
+                r = rows[y + span]               # bit x+a-b
+                m &= (r >> (a - b)) if a >= b else (r << (b - a))
+                m &= rows[y + a] << b            # bit x-b
+                total += m.bit_count()
+    return total
+
+EXAMPLES2 = [
+    ("#...#\n.....\n.....\n.....\n#...#", 1),
+    (".#...\n....#\n.....\n#....\n...#.", 1),
+    ("..#..\n.....\n#...#\n.....\n..#..", 1),
+    ("....#..\n.......\n#......\n.......\n......#\n.......\n..#....", 1),
+    ("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#", 6),
+    ("..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..", 6),
+    ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 5),
+    ("\n".join(["#######"] * 7), 196),
+]
+
+def test2():
+    for grid, want in EXAMPLES2:
+        got = countRotatedSquares(grid.split("\n"))
+        assert got == want, (grid, got, want)
+    print("examples 2 ok")
+
 def part1():
     print(countSquares(parseInput()))
 
 def part2():
-    lines = parseInput()
-    print(lines)
+    print(countRotatedSquares(parseInput()))
 
 if __name__ == "__main__":
     test()
+    test2()
     print("\nPART 1 RESULT")
     start = time.perf_counter()
     part1()
     end = time.perf_counter()
     print("Time (ms):", (end - start) * 1000)
 
-    # print("\nPART 2 RESULT")
-    # start = time.perf_counter()
-    # part2()
-    # end = time.perf_counter()
-    # print("Time (ms):", (end - start) * 1000)
+    print("\nPART 2 RESULT")
+    start = time.perf_counter()
+    part2()
+    end = time.perf_counter()
+    print("Time (ms):", (end - start) * 1000)
