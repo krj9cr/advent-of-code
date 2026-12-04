@@ -43,6 +43,14 @@ if [[ -z "$ua" && -f "$HOME/.config/aoc/user_agent" ]]; then
   ua="$(head -n1 "$HOME/.config/aoc/user_agent")"
 fi
 
+# After a wake from sleep launchd runs missed jobs within seconds, before Wi-Fi is back.
+# Wait up to 5 minutes for adventofcode.com to be reachable.
+for ((i = 0; i < 60; i++)); do
+  curl -sS -o /dev/null --max-time 5 https://adventofcode.com/ 2>/dev/null && break
+  (( i == 0 )) && echo "Waiting for network..."
+  sleep 5
+done
+
 mkdir -p "$(dirname "$out")"
 tmp="$(mktemp)"
 status=$(curl -sS -o "$tmp" -w '%{http_code}' \
