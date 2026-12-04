@@ -22,9 +22,25 @@ def part1():
     lines = parseInput()
     print(sum(minPeriod(line) for line in lines if line))
 
+def minPeriodFast(code):
+    # Same as minPeriod, but scans only known positions and bails on the first
+    # conflict, so wrong periods are usually rejected after a few characters.
+    known = [(i, c) for i, c in enumerate(code) if c != "?"]
+    for p in range(1, len(code) + 1):
+        slots = [None] * p
+        for i, c in known:
+            s = slots[i % p]
+            if s is None:
+                slots[i % p] = c
+            elif s != c:
+                break
+        else:
+            return p
+    return max(1, len(code))
+
 def part2():
     lines = parseInput()
-    print(lines)
+    print(minPeriodFast("".join(lines)))
 
 if __name__ == "__main__":
     print("\nPART 1 RESULT")
@@ -33,8 +49,8 @@ if __name__ == "__main__":
     end = time.perf_counter()
     print("Time (ms):", (end - start) * 1000)
 
-    # print("\nPART 2 RESULT")
-    # start = time.perf_counter()
-    # part2()
-    # end = time.perf_counter()
-    # print("Time (ms):", (end - start) * 1000)
+    print("\nPART 2 RESULT")
+    start = time.perf_counter()
+    part2()
+    end = time.perf_counter()
+    print("Time (ms):", (end - start) * 1000)
