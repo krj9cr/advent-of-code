@@ -36,6 +36,21 @@ def reachable(buttons, presses=3):
         seen |= frontier
     return seen
 
+def reachableAll(buttons, limit=9999):
+    # Any number of presses; a press that would exceed four digits does nothing
+    seen = {0}
+    frontier = [0]
+    while frontier:
+        nxt = []
+        for v in frontier:
+            for b in buttons:
+                w = press(v, b)
+                if w <= limit and w not in seen:
+                    seen.add(w)
+                    nxt.append(w)
+        frontier = nxt
+    return seen
+
 def part1():
     example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
     assert sum(reachable(parseButtons(example))) == 4268
@@ -43,8 +58,10 @@ def part1():
     print(sum(reachable(buttons)))
 
 def part2():
-    lines = parseInput()
-    print(lines)
+    example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+    assert sum(reachableAll(parseButtons(example))) == 35332647
+    buttons = parseButtons(" ".join(parseInput()))
+    print(sum(reachableAll(buttons)))
 
 if __name__ == "__main__":
     print("\nPART 1 RESULT")
@@ -53,8 +70,8 @@ if __name__ == "__main__":
     end = time.perf_counter()
     print("Time (ms):", (end - start) * 1000)
 
-    # print("\nPART 2 RESULT")
-    # start = time.perf_counter()
-    # part2()
-    # end = time.perf_counter()
-    # print("Time (ms):", (end - start) * 1000)
+    print("\nPART 2 RESULT")
+    start = time.perf_counter()
+    part2()
+    end = time.perf_counter()
+    print("Time (ms):", (end - start) * 1000)

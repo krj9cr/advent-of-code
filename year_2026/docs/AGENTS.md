@@ -100,4 +100,4 @@ Be polite: don't fetch inputs before unlock, and cache rather than re-download.
 |---|---|---|---|---|
 | 1 | bash | 99912526 | 544753692 | Product of the 3 most / least common IDs (`sort \| uniq -c`). No ties at the cutoffs. |
 | 2 | python | 3415 | 5467 | P1: distance to next waypoint of color c = `(c - pos - 1) % 6 + 1`. P2: greedy, always take the remaining color that moves farthest (same color first, then pos-1, …). |
-| 5 | python | 20946 | | P1: BFS over display values for 3 presses (set of reachable values per step), sum all distinct values. |
+| 5 | python | 20946 | 38466243 | P1: BFS over display values for 3 presses (set of reachable values per step), sum all distinct values. P2: unbounded BFS, dropping any result > 9999 (that press is a no-op, so the state is already seen). |
