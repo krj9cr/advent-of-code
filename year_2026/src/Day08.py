@@ -1,4 +1,5 @@
 import os, subprocess, time
+from math import isqrt
 
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 DAY = os.path.basename(__file__).removeprefix("Day").removesuffix(".py")
@@ -24,13 +25,34 @@ def password(seed, start, length):
         n += 1
     return "".join(s[start - 1:start - 1 + length])
 
+def charAt(seed, p):
+    # 0-indexed p. Before step n the length is k + (n-1)n/2; step n appends
+    # s[n-1:2n-1] reversed, so offset j in that block came from s[2n-2-j].
+    k = len(seed)
+    while p >= k:
+        m = p - k
+        n = (isqrt(8 * m + 1) + 1) // 2  # largest n with (n-1)n/2 <= m
+        while (n - 1) * n // 2 > m:
+            n -= 1
+        while n * (n + 1) // 2 <= m:
+            n += 1
+        j = m - (n - 1) * n // 2
+        p = 2 * n - 2 - j
+    return seed[p]
+
+def passwordFast(seed, start, length):
+    return "".join(charAt(seed, start - 1 + i) for i in range(length))
+
 def part1():
     assert password("abcde", 60, 8) == "dceacbed"
     print(password(*parseParams(parseInput())))
 
 def part2():
-    lines = parseInput()
-    print(lines)
+    assert passwordFast("abcde", 60, 8) == "dceacbed"
+    assert passwordFast("abcde", 100000000000060, 8) == "edebcaac"
+    seed, start, length = parseParams(parseInput())
+    assert passwordFast(seed, start, length) == password(seed, start, length)
+    print(passwordFast(seed, start + 100000000000000, length))
 
 if __name__ == "__main__":
     print("\nPART 1 RESULT")
@@ -39,8 +61,8 @@ if __name__ == "__main__":
     end = time.perf_counter()
     print("Time (ms):", (end - start) * 1000)
 
-    # print("\nPART 2 RESULT")
-    # start = time.perf_counter()
-    # part2()
-    # end = time.perf_counter()
-    # print("Time (ms):", (end - start) * 1000)
+    print("\nPART 2 RESULT")
+    start = time.perf_counter()
+    part2()
+    end = time.perf_counter()
+    print("Time (ms):", (end - start) * 1000)
