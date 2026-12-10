@@ -100,13 +100,83 @@ def part1(path=None):
     print(costs)
     print(prod(costs))
 
-def part2():
-    pass
+def broadcastRegion(grid):
+    """Part 2: every instruction moves all robots (blocked ones stay put).
+
+    Robots must be in separate components here (true for the input: each component
+    has exactly 1 robot and 1 shelter), so they never collide and each component is
+    a small deterministic automaton. BFS over the joint state, packed into one int
+    (mixed radix). Components with identical shape + robot + shelter layout behave
+    identically, so duplicates are dropped."""
+    autos = set()
+    for cells in components(grid):
+        robots = [p for p in cells if grid[p[0]][p[1]] == '@']
+        if not robots:
+            continue
+        assert len(robots) == 1, "broadcast solver assumes one robot per component"
+        oy = min(y for y, _ in cells); ox = min(x for _, x in cells)
+        key = (frozenset((y - oy, x - ox, grid[y][x]) for y, x in cells))
+        autos.add(key)
+    tables = []  # per component: (n, move[d] list, shelter mask, start)
+    for key in autos:
+        cells = sorted((y, x) for y, x, _ in key)
+        idx = {p: i for i, p in enumerate(cells)}
+        kind = {(y, x): c for y, x, c in key}
+        move = [[idx.get((y + dy, x + dx), idx[(y, x)]) for (y, x) in cells] for dy, dx in DIRS]
+        shel = {idx[p] for p in cells if kind[p] == 'S'}
+        start = next(idx[p] for p in cells if kind[p] == '@')
+        tables.append((len(cells), move, shel, start))
+    k = len(tables)
+    # Per-component distance to its shelter set (each instruction moves a robot at
+    # most one step), so max over components is an admissible A* heuristic.
+    dists = []
+    for n, move, shel, _ in tables:
+        d = [None] * n
+        q = deque(shel)
+        for s in shel:
+            d[s] = 0
+        while q:
+            u = q.popleft()
+            for v in {move[j][u] for j in range(4)}:  # grid graph is undirected
+                if d[v] is None:
+                    d[v] = d[u] + 1
+                    q.append(v)
+        dists.append(d)
+    def h(st):
+        return max(dists[i][st[i]] for i in range(k))
+    start = tuple(t[3] for t in tables)
+    moves = [[t[1][d] for t in tables] for d in range(4)]
+    best = {start: 0}
+    pq = [(h(start), 0, start)]
+    while pq:
+        f, g, st = heapq.heappop(pq)
+        if f == g:  # h == 0 <=> every robot is on a shelter
+            return g
+        if g > best[st]:
+            continue
+        for md in moves:
+            ns = tuple(md[i][st[i]] for i in range(k))
+            if g + 1 < best.get(ns, 1 << 60):
+                best[ns] = g + 1
+                heapq.heappush(pq, (g + 1 + h(ns), g + 1, ns))
+    raise ValueError("no solution")
+
+def part2(path=None):
+    regions = parseInput(path)
+    costs = [broadcastRegion(g) for g in regions]
+    print(costs)
+    print(prod(costs))
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else None
     print("\nPART 1 RESULT")
     start = time.perf_counter()
     part1(path)
+    end = time.perf_counter()
+    print("Time (ms):", (end - start) * 1000)
+
+    print("\nPART 2 RESULT")
+    start = time.perf_counter()
+    part2(path)
     end = time.perf_counter()
     print("Time (ms):", (end - start) * 1000)
