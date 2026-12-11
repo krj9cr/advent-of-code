@@ -54,9 +54,52 @@ def part1():
     prog = parseProgram(parseInput())
     print(run(prog, 2026))
 
+INF = float("inf")
+
+def normalize(segs):
+    """Merge possibly-overlapping (lo, hi, count) integer intervals into a disjoint step function."""
+    events = {}
+    for lo, hi, c in segs:
+        events[lo] = events.get(lo, 0) + c
+        events[hi + 1] = events.get(hi + 1, 0) - c   # inf + 1 == inf
+    out, cur, prev = [], 0, None
+    for p in sorted(events):
+        if prev is not None and cur and prev <= p - 1:
+            if out and out[-1][2] == cur and out[-1][1] + 1 == prev:
+                out[-1] = (out[-1][0], p - 1, cur)
+            else:
+                out.append((prev, p - 1, cur))
+        cur += events[p]
+        prev = p
+    return out
+
+def countPreimages(prog, target):
+    """Forward-propagate cov(v) = #inputs whose acc equals v at this point.
+    Each instruction moves the values meeting its condition by v -> v+X or X-v (bijective),
+    so cov stays a step function with only a few new breakpoints per instruction."""
+    cov = [(-INF, INF, 1)]
+    for kind, x, op, y in prog:
+        new = []
+        for lo, hi, c in cov:
+            if op is None:
+                parts = [(lo, hi, True)]
+            elif op == "<":
+                parts = [(lo, min(hi, y - 1), True), (max(lo, y), hi, False)]
+            else:
+                parts = [(lo, min(hi, y), False), (max(lo, y + 1), hi, True)]
+            for a, b, active in parts:
+                if a > b:
+                    continue
+                if active:
+                    a, b = (a + x, b + x) if kind == "add" else (x - b, x - a)
+                new.append((a, b, c))
+        cov = normalize(new)
+    return sum(c for lo, hi, c in cov if lo <= target <= hi)
+
 def part2():
-    lines = parseInput()
-    print(lines)
+    assert countPreimages(parseProgram(EXAMPLE), 2026) == 40
+    prog = parseProgram(parseInput())
+    print(countPreimages(prog, 2026))
 
 if __name__ == "__main__":
     print("\nPART 1 RESULT")
@@ -65,8 +108,8 @@ if __name__ == "__main__":
     end = time.perf_counter()
     print("Time (ms):", (end - start) * 1000)
 
-    # print("\nPART 2 RESULT")
-    # start = time.perf_counter()
-    # part2()
-    # end = time.perf_counter()
-    # print("Time (ms):", (end - start) * 1000)
+    print("\nPART 2 RESULT")
+    start = time.perf_counter()
+    part2()
+    end = time.perf_counter()
+    print("Time (ms):", (end - start) * 1000)
