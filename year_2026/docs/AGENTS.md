@@ -45,10 +45,22 @@ Configuration (outside the repo, user-only):
 `AOC_SESSION` / `AOC_USER_AGENT` env vars override the files.
 Never print, log, or commit the session token.
 
+> **Status:** both launchd jobs (fetch and solve) were unloaded and removed from
+> `~/Library/LaunchAgents/` on 2026-12-12, after day 12. The plists stay in
+> `scripts/`. To reinstall for next year:
+>
+> ```
+> cp scripts/com.aoc.{fetch,solve}.plist ~/Library/LaunchAgents/
+> launchctl load ~/Library/LaunchAgents/com.aoc.{fetch,solve}.plist
+> ```
+>
+> First refresh `~/.config/aoc/session`, and check the number of days: the plists
+> list Dec 1–12 only, and `aoc-fetch.sh` stops after `AOC_MAX_DAY` (default 12).
+
 ### Daily auto-fetch
 
-`scripts/com.aoc.fetch.plist` is installed in `~/Library/LaunchAgents/` and loaded;
-it runs `aoc-fetch.sh` at 00:01 local (Eastern) each day in December, catching up on
+`scripts/com.aoc.fetch.plist`, when installed in `~/Library/LaunchAgents/` and loaded,
+runs `aoc-fetch.sh` at 00:01 local (Eastern) each day in December, catching up on
 wake if the Mac was asleep. Log: `/tmp/aoc-fetch.log`.
 
 - Check: `launchctl list | grep com.aoc.fetch`
